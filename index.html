@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TodoList</title>
+  <meta name="color-scheme" content="light dark">
+  <style>
+    :root { --bg: #0f0f12; --panel: #16161c; --text: #e8e8ec; --muted: #a1a1aa; --border: #2a2a33; --accent: #7c5cfc; --accent-2: #4cc9f0; --danger: #ff6b6b; --ok: #22c55e; --shadow: 0 8px 24px rgba(0,0,0,.3); --radius: 14px; --radius-sm: 10px; --radius-xs: 8px; --blur: saturate(140%) blur(6px); --font: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Segoe UI Emoji"; }
+    :root[data-theme="light"] { --bg: #f6f7fb; --panel: #ffffff; --text: #0f172a; --muted: #475569; --border: #e5e7eb; --accent: #5b56ff; --accent-2: #00b7ff; --danger: #ef4444; --ok: #16a34a; --shadow: 0 12px 28px rgba(18, 36, 52, .12); }
+    :root[data-theme="dark"] { --bg: #0b0c10; --panel: #12131a; --text: #f8fafc; --muted: #94a3b8; --border: #222436; --accent: #7c5cfc; --accent-2: #4cc9f0; --danger: #ff6b6b; --ok: #22c55e; --shadow: 0 10px 28px rgba(0,0,0,.35); }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: var(--font); background: radial-gradient(1100px 600px at 10% -20%, rgba(124,92,252,.25), transparent), radial-gradient(900px 500px at 100% 0%, rgba(76,201,240,.18), transparent), var(--bg); color: var(--text); }
+    .app { max-width: 980px; margin: 40px auto; padding: 0 20px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(255,255,255,.02); backdrop-filter: var(--blur); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+    .brand { font-weight: 700; font-size: 20px; letter-spacing: .4px; display: flex; align-items: center; gap: 10px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 0 6px rgba(124,92,252,.15); }
+    .actions { display: flex; gap: 10px; }
+    .btn { border: 1px solid var(--border); background: var(--panel); color: var(--text); border-radius: var(--radius-xs); padding: 10px 12px; cursor: pointer; transition: .2s ease; box-shadow: var(--shadow); }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border: none; color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,.02); }
+    .composer { display: grid; grid-template-columns: 1fr 140px 160px 1fr auto; gap: 12px; margin: 18px 0 16px; }
+    .input, .select, .date { width: 100%; border: 1px solid var(--border); background: var(--panel); color: var(--text); border-radius: var(--radius-sm); padding: 12px 14px; outline: none; transition: .18s ease; box-shadow: var(--shadow); }
+    .input:focus, .select:focus, .date:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(124,92,252,.18); }
+    .toolbar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: center; margin: 18px 0; }
+    .filter-group, .ss-group, .bulk { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,.02); color: var(--muted); cursor: pointer; transition: .2s; }
+    .chip.active { color: var(--text); border-color: var(--accent); background: rgba(124,92,252,.15); }
+    .list { display: grid; gap: 10px; }
+    .card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 14px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow); }
+    .check { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--border); display: grid; place-items: center; cursor: pointer; transition: .2s; }
+    .check.done { border-color: var(--ok); background: rgba(34,197,94,.12); }
+    .title { font-weight: 600; letter-spacing: .2px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge { padding: 6px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); }
+    .b-pri-low { color: #0ea5e9; border-color: #0ea5e9; }
+    .b-pri-med { color: #f59e0b; border-color: #f59e0b; }
+    .b-pri-high { color: #ef4444; border-color: #ef4444; }
+    .overdue { color: var(--danger); }
+    .actions-row { display: flex; gap: 8px; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,.02); color: var(--text); display: grid; place-items: center; cursor: pointer; transition: .2s; }
+    .icon-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .edit-input { width: 100%; border: 1px dashed var(--border); background: transparent; color: var(--text); border-radius: 10px; padding: 10px 12px; outline: none; }
+    .statusbar { margin: 16px 0 60px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .stats { display: flex; gap: 10px; }
+    .stat { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+    .toast { position: fixed; bottom: 22px; right: 22px; padding: 12px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); box-shadow: var(--shadow); opacity: 0; transform: translateY(16px); transition: .28s; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .dragging { opacity: .7; }
+    @media (max-width: 860px) {
+      .composer { grid-template-columns: 1fr 120px 160px 1fr auto; }
+      .toolbar { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .composer { grid-template-columns: 1fr; }
+      .bulk { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-dot"></span>TodoList</div>
+      <div class="actions">
+        <button class="btn" id="themeToggle">切换主题</button>
+      </div>
+    </header>
+    <section class="composer">
+      <input class="input" id="newTitle" placeholder="输入待办事项">
+      <select class="select" id="newPriority">
+        <option value="medium">中优先级</option>
+        <option value="high">高优先级</option>
+        <option value="low">低优先级</option>
+      </select>
+      <input class="date" type="date" id="newDue">
+      <input class="input" id="newTags" placeholder="标签（逗号分隔）">
+      <button class="btn btn-primary" id="addBtn">添加</button>
+    </section>
+    <section class="toolbar">
+      <div class="filter-group" id="filters">
+        <button class="chip active" data-filter="all">全部</button>
+        <button class="chip" data-filter="active">进行中</button>
+        <button class="chip" data-filter="completed">已完成</button>
+        <button class="chip" data-filter="today">今天</button>
+        <button class="chip" data-filter="overdue">已过期</button>
+      </div>
+      <div class="ss-group">
+        <input class="input" id="search" placeholder="搜索标题或标签">
+        <select class="select" id="sort">
+          <option value="created_desc">最新创建</option>
+          <option value="due_asc">最早到期</option>
+          <option value="priority_desc">优先级高到低</option>
+          <option value="title_asc">标题A-Z</option>
+        </select>
+      </div>
+      <div class="bulk">
+        <button class="btn" id="clearCompleted">清除已完成</button>
+        <button class="btn" id="exportBtn">导出JSON</button>
+        <label class="btn btn-ghost" id="importLabel">
+          <input type="file" id="importFile" accept="application/json" hidden>
+          导入JSON
+        </label>
+      </div>
+    </section>
+    <main class="list" id="list"></main>
+    <footer class="statusbar">
+      <div class="stats" id="stats"></div>
+      <div class="muted">快捷键：Enter添加，Ctrl+K搜索，Ctrl+D主题</div>
+    </footer>
+    <div class="toast" id="toast"></div>
+  </div>
+  <script>
+    const $ = s => document.querySelector(s)
+    const $$ = s => Array.from(document.querySelectorAll(s))
+    const storeKey = 'todolist-data-v1'
+    const themeKey = 'todolist-theme'
+    const state = { todos: [], filter: 'all', search: '', sort: 'created_desc', theme: 'auto' }
+    const nowDateStr = () => new Date().toISOString().slice(0,10)
+    const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36)
+    const save = () => localStorage.setItem(storeKey, JSON.stringify({ todos: state.todos }))
+    const load = () => { try { const v = JSON.parse(localStorage.getItem(storeKey) || '{}'); if (Array.isArray(v.todos)) state.todos = v.todos } catch(e){} }
+    const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'), 1600) }
+    const setThemeAttr = v => { const root = document.documentElement; if (v === 'auto') { const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; root.setAttribute('data-theme', prefersDark ? 'dark' : 'light') } else { root.setAttribute('data-theme', v) } }
+    const initTheme = () => { const saved = localStorage.getItem(themeKey) || 'auto'; state.theme = saved; setThemeAttr(saved) }
+    const toggleTheme = () => { const next = state.theme === 'dark' ? 'light' : state.theme === 'light' ? 'auto' : 'dark'; state.theme = next; localStorage.setItem(themeKey, next); setThemeAttr(next); toast(next==='dark'?'主题：暗':'主题：'+(next==='light'?'亮':'跟随系统')) }
+    const addTodo = () => { const title = $('#newTitle').value.trim(); if (!title) { toast('请输入内容'); return } const priority = $('#newPriority').value; const due = $('#newDue').value || ''; const tags = $('#newTags').value.split(',').map(s=>s.trim()).filter(Boolean); const t = { id: uid(), title, completed: false, priority, dueDate: due, tags, createdAt: Date.now(), updatedAt: Date.now() }; state.todos.unshift(t); save(); render(); $('#newTitle').value=''; $('#newTags').value=''; $('#newDue').value=''; $('#newPriority').value='medium'; toast('已添加') }
+    const toggleTodo = id => { const t = state.todos.find(x=>x.id===id); if (!t) return; t.completed = !t.completed; t.updatedAt = Date.now(); save(); render() }
+    const removeTodo = id => { state.todos = state.todos.filter(x=>x.id!==id); save(); render(); toast('已删除') }
+    const startEdit = id => { const row = document.getElementById('row-'+id); if (!row) return; const titleEl = row.querySelector('.title'); const input = document.createElement('input'); input.className = 'edit-input'; input.value = titleEl.textContent; titleEl.replaceWith(input); input.focus(); input.addEventListener('keydown', e=>{ if (e.key==='Enter') commitEdit(id, input.value.trim()) }); input.addEventListener('blur', ()=> commitEdit(id, input.value.trim())) }
+    const commitEdit = (id, v) => { const t = state.todos.find(x=>x.id===id); if (!t) return; if (v) t.title = v; t.updatedAt = Date.now(); save(); render(); toast('已更新') }
+    const setPriority = (id, p) => { const t = state.todos.find(x=>x.id===id); if (!t) return; t.priority = p; t.updatedAt = Date.now(); save(); render() }
+    const setDue = (id, d) => { const t = state.todos.find(x=>x.id===id); if (!t) return; t.dueDate = d; t.updatedAt = Date.now(); save(); render() }
+    const overdue = t => { if (!t.dueDate) return false; const today = new Date(nowDateStr()); const due = new Date(t.dueDate+'T00:00:00'); return !t.completed && due < today }
+    const isToday = t => { if (!t.dueDate) return false; return t.dueDate === nowDateStr() }
+    const filterTodos = list => { const f = state.filter; const s = state.search.toLowerCase(); let r = list; if (f==='active') r = r.filter(x=>!x.completed); else if (f==='completed') r = r.filter(x=>x.completed); else if (f==='today') r = r.filter(isToday); else if (f==='overdue') r = r.filter(overdue); if (s) r = r.filter(x=> x.title.toLowerCase().includes(s) || x.tags.some(t=>t.toLowerCase().includes(s)) ); return r }
+    const sortTodos = list => { switch(state.sort){ case 'created_desc': return list.sort((a,b)=>b.createdAt-a.createdAt); case 'due_asc': return list.sort((a,b)=> { const ad = a.dueDate || '9999-12-31'; const bd = b.dueDate || '9999-12-31'; return ad.localeCompare(bd) }); case 'priority_desc': const rank={high:3, medium:2, low:1}; return list.sort((a,b)=> rank[b.priority]-rank[a.priority]); case 'title_asc': return list.sort((a,b)=> a.title.localeCompare(b.title)); default: return list } }
+    const renderStats = () => { const total = state.todos.length; const active = state.todos.filter(x=>!x.completed).length; const done = total - active; const over = state.todos.filter(overdue).length; $('#stats').innerHTML = '<span class="stat">全部 '+total+'</span><span class="stat">进行中 '+active+'</span><span class="stat">已完成 '+done+'</span><span class="stat">已过期 '+over+'</span>' }
+    const badgeFor = t => { const due = t.dueDate ? (overdue(t)?'<span class="badge overdue">已过期</span>':'<span class="badge">'+t.dueDate+'</span>') : '' ; const pri = t.priority==='high'?'<span class="badge b-pri-high">高</span>':t.priority==='medium'?'<span class="badge b-pri-med">中</span>':'<span class="badge b-pri-low">低</span>'; const tags = t.tags.map(x=>'<span class="badge">'+x+'</span>').join(''); return pri+due+tags }
+    let dragSrcId = null
+    const render = () => { const list = sortTodos(filterTodos([...state.todos])); const html = list.map(t=>{ const checked = t.completed ? 'done' : ''; const muted = t.completed ? 'muted' : ''; return '<div class="card" id="row-'+t.id+'" draggable="true" data-id="'+t.id+'">' + '<div class="check '+checked+'" data-id="'+t.id+'">'+ (t.completed?'✓':'') +'</div>' + '<div>' + '<div class="row"><div class="title '+muted+'">'+ t.title +'</div></div>' + '<div class="row muted">'+ badgeFor(t) +'</div>' + '</div>' + '<div class="actions-row">' + '<button class="icon-btn" data-edit="'+t.id+'">✎</button>' + '<button class="icon-btn" data-del="'+t.id+'">✕</button>' + '</div>' + '</div>' }).join(''); $('#list').innerHTML = html; renderStats(); $$('#list .check').forEach(el=> el.addEventListener('click', ()=> toggleTodo(el.getAttribute('data-id')))); $$('#list [data-edit]').forEach(el=> el.addEventListener('click', ()=> startEdit(el.getAttribute('data-edit')))); $$('#list [data-del]').forEach(el=> el.addEventListener('click', ()=> removeTodo(el.getAttribute('data-del')))); $$('#list .card').forEach(el=> { el.addEventListener('dragstart', e=>{ dragSrcId = el.getAttribute('data-id'); el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move' }); el.addEventListener('dragend', ()=> el.classList.remove('dragging')); el.addEventListener('dragover', e=> e.preventDefault()); el.addEventListener('drop', e=>{ e.preventDefault(); const targetId = el.getAttribute('data-id'); if (!dragSrcId || dragSrcId===targetId) return; const from = state.todos.findIndex(x=>x.id===dragSrcId); const to = state.todos.findIndex(x=>x.id===targetId); const item = state.todos.splice(from,1)[0]; state.todos.splice(to,0,item); save(); render() }) }) }
+    const clearCompleted = () => { const before = state.todos.length; state.todos = state.todos.filter(x=>!x.completed); save(); render(); toast('已清除 '+ (before - state.todos.length) +' 项') }
+    const exportJSON = () => { const blob = new Blob([JSON.stringify(state.todos, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'todos.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); toast('已导出') }
+    const importJSON = file => { const r = new FileReader(); r.onload = () => { try { const data = JSON.parse(r.result); if (!Array.isArray(data)) { toast('格式错误'); return } const norm = data.map(x=> ({ id: x.id || uid(), title: String(x.title||'').trim(), completed: !!x.completed, priority: ['low','medium','high'].includes(x.priority)?x.priority:'medium', dueDate: x.dueDate || '', tags: Array.isArray(x.tags)? x.tags.map(String) : [], createdAt: x.createdAt || Date.now(), updatedAt: Date.now() })).filter(x=>x.title); state.todos = norm; save(); render(); toast('已导入 '+norm.length+' 项') } catch(e){ toast('解析失败') } }; r.readAsText(file) }
+    const bindUI = () => { $('#addBtn').addEventListener('click', addTodo); $('#newTitle').addEventListener('keydown', e=>{ if (e.key==='Enter') addTodo() }); $('#themeToggle').addEventListener('click', toggleTheme); $('#clearCompleted').addEventListener('click', clearCompleted); $('#exportBtn').addEventListener('click', exportJSON); $('#importFile').addEventListener('change', e=>{ const f = e.target.files[0]; if (f) importJSON(f); e.target.value='' }); $('#filters').addEventListener('click', e=>{ const b = e.target.closest('[data-filter]'); if (!b) return; state.filter = b.getAttribute('data-filter'); $$('#filters .chip').forEach(x=>x.classList.remove('active')); b.classList.add('active'); render() }); $('#search').addEventListener('input', e=>{ state.search = e.target.value; render() }); $('#sort').addEventListener('change', e=>{ state.sort = e.target.value; render() }); document.addEventListener('keydown', e=>{ if (e.ctrlKey && e.key.toLowerCase()==='k'){ e.preventDefault(); $('#search').focus() } if (e.ctrlKey && e.key.toLowerCase()==='d'){ e.preventDefault(); toggleTheme() } }) }
+    load()
+    initTheme()
+    bindUI()
+    render()
+  </script>
+</body>
+</html>
